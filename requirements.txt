@@ -1,0 +1,11 @@
+pandas
+numpy
+scikit-learn
+matplotlib
+torch
+transformers
+datasets
+evaluate
+streamlit
+joblib
+accelerate
