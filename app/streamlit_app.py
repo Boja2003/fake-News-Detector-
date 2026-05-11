@@ -1,26 +1,8 @@
+import requests
 import streamlit as st
-import joblib
-from pathlib import Path
 
 
-MODEL_PATH = Path("models/baseline/baseline_model.joblib")
-
-
-@st.cache_resource
-def load_model():
-    return joblib.load(MODEL_PATH)
-
-
-def predict_news(text: str):
-    model = load_model()
-
-    prediction = model.predict([text])[0]
-    probabilities = model.predict_proba([text])[0]
-
-    label = "Fake" if prediction == 1 else "Real"
-    confidence = probabilities[prediction]
-
-    return label, confidence
+API_URL = "http://127.0.0.1:8000/predict"
 
 
 st.set_page_config(
@@ -30,7 +12,7 @@ st.set_page_config(
 )
 
 st.title("📰 Fake News Detector")
-st.write("Paste a news article below and the model will predict whether it is **Fake** or **Real**.")
+st.write("Paste a news article below and the AI model will predict whether it is **Fake** or **Real**.")
 
 text = st.text_area(
     "News text",
@@ -42,11 +24,29 @@ if st.button("Analyze"):
     if not text.strip():
         st.warning("Please enter a news text first.")
     else:
-        label, confidence = predict_news(text)
+        try:
+            response = requests.post(
+                API_URL,
+                json={"text": text},
+                timeout=30
+            )
 
-        if label == "Fake":
-            st.error(f"Prediction: {label}")
-        else:
-            st.success(f"Prediction: {label}")
+            if response.status_code == 200:
+                result = response.json()
 
-        st.write(f"Confidence: **{confidence:.2%}**")
+                label = result["label"]
+                confidence = result["confidence"]
+
+                if label == "Fake":
+                    st.error(f"Prediction: {label}")
+                else:
+                    st.success(f"Prediction: {label}")
+
+                st.write(f"Confidence: **{confidence:.2%}**")
+
+            else:
+                st.error(f"API error: {response.status_code}")
+                st.write(response.text)
+
+        except requests.exceptions.ConnectionError:
+            st.error("Could not connect to the API. Make sure FastAPI is running on port 8000.")

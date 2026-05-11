@@ -36,3 +36,13 @@ fake-news-detector/
 │
 ├── requirements.txt
 └── README.md
+
+Due to GitHub file size limitations, the raw datasets are not included in the repository.
+
+Please download:
+- Fake.csv
+- True.csv
+
+And place them inside:
+
+data/raw/

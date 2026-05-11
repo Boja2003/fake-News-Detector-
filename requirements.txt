@@ -9,3 +9,8 @@ evaluate
 streamlit
 joblib
 accelerate
+fastapi
+uvicorn
+mlflow
+python-multipart
+requests
